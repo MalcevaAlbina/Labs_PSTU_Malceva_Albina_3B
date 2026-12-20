@@ -1,440 +1,706 @@
-﻿#include <iostream>
-#include <clocale>
-using namespace std;
+
+#include <iostream>  // Подключаем библиотеку для ввода и вывода
+#include <clocale>   // Подключаем библиотеку для настройки локали
+using namespace std; // Позволяет не писать std:: перед cout и cin
 
 // ============================================================
 // ОДНОНАПРАВЛЕННЫЙ СПИСОК
 // ============================================================
+
+// Создаём структуру одного элемента однонаправленного списка
 struct Node {
-    int data;
-    Node* next;
-    Node(int v) { data = v; next = nullptr; }
+    int data;       // Переменная для хранения значения элемента
+    Node* next;     // Указатель на следующий элемент списка
+
+    // Конструктор узла, который вызывается при создании элемента
+    Node(int v) {
+        data = v;           // Записываем переданное значение в data
+        next = nullptr;     // Пока следующего элемента нет
+    }
 };
 
+// Создаём структуру для управления однонаправленным списком
 struct List {
-    Node* head; Node* tail; int size = 0;
-    List() { head = nullptr; tail = nullptr; }
+    Node* head;      // Указатель на первый элемент списка
+    Node* tail;      // Указатель на последний элемент списка
+    int size = 0;    // Количество элементов в списке
 
+    // Конструктор списка
+    List() {
+        head = nullptr; // В начале первый элемент отсутствует
+        tail = nullptr; // В начале последний элемент отсутствует
+    }
+
+    // Функция добавления элемента в начало списка
     void pushfront(int n) {
-        Node* temp = new Node(n);
-        if (head == nullptr) {
-            head = temp; tail = head;
-            temp->next = nullptr;
-            ++size;
-            return;
+        Node* temp = new Node(n); // Создаём новый узел со значением n
+
+        if (head == nullptr) {    // Проверяем, пустой ли список
+            head = temp;          // Новый узел становится первым
+            tail = head;          // Он же становится последним
+            temp->next = nullptr; // Следующего элемента пока нет
+            ++size;               // Увеличиваем количество элементов
+            return;               // Завершаем функцию
         }
-        temp->next = head;
-        head = temp;
-        ++size;
+
+        temp->next = head; // Новый элемент связываем со старым первым
+        head = temp;       // Перемещаем head на новый первый элемент
+        ++size;            // Увеличиваем количество элементов
     }
 
+    // Функция добавления элемента в конец списка
     void pushback(int n) {
-        Node* temp = new Node(n);
-        if (head == nullptr) {
-            head = temp;
-            tail = head;
-            ++size;
-            return;
+        Node* temp = new Node(n); // Создаём новый узел со значением n
+
+        if (head == nullptr) { // Проверяем, пустой ли список
+            head = temp;       // Новый узел становится первым
+            tail = head;       // Новый узел становится последним
+            ++size;            // Увеличиваем количество элементов
+            return;            // Завершаем функцию
         }
-        tail->next = temp;
-        tail = temp;
-        ++size;
+
+        tail->next = temp; // Старый последний элемент связываем с новым
+        tail = temp;       // Обновляем указатель на последний элемент
+        ++size;            // Увеличиваем количество элементов
     }
 
+    // Функция удаления последнего элемента списка
     void popback() {
-        if (head == nullptr) return;
-        else if (head->next == nullptr) {
-            delete head; head = nullptr; tail = nullptr; size = 0;
+        if (head == nullptr) return; // Если список пустой, ничего не удаляем
+
+        else if (head->next == nullptr) { // Проверяем, состоит ли список из одного элемента
+            delete head;     // Удаляем единственный элемент из памяти
+            head = nullptr;  // Обнуляем указатель на первый элемент
+            tail = nullptr;  // Обнуляем указатель на последний элемент
+            size = 0;        // Количество элементов становится равным нулю
         }
-        else {
-            Node* temp = head;
-            while (temp->next != tail) temp = temp->next;
-            delete temp->next;
-            tail = temp; tail->next = nullptr;
-            --size;
+
+        else { // Если в списке несколько элементов
+            Node* temp = head; // Начинаем поиск с первого элемента
+
+            // Ищем предпоследний элемент списка
+            while (temp->next != tail)
+                temp = temp->next; // Переходим к следующему элементу
+
+            delete temp->next; // Удаляем последний элемент из памяти
+            tail = temp;       // Предпоследний элемент становится последним
+            tail->next = nullptr; // У нового последнего элемента нет следующего
+            --size;            // Уменьшаем количество элементов
         }
     }
 
+    // Функция удаления первого элемента списка
     void popfront() {
-        if (head == nullptr) return;
-        else if (head->next == nullptr) {
-            delete head; head = nullptr; tail = nullptr; size = 0;
+        if (head == nullptr) return; // Если список пустой, завершаем функцию
+
+        else if (head->next == nullptr) { // Проверяем, один ли элемент в списке
+            delete head;     // Удаляем единственный элемент
+            head = nullptr;  // Обнуляем указатель на начало
+            tail = nullptr;  // Обнуляем указатель на конец
+            size = 0;        // Обнуляем количество элементов
         }
-        else {
-            Node* temp = head;
-            head = temp->next;
-            delete temp;
-            --size;
+
+        else { // Если элементов несколько
+            Node* temp = head; // Сохраняем адрес первого элемента
+            head = temp->next; // Перемещаем head на следующий элемент
+            delete temp;       // Удаляем старый первый элемент
+            --size;            // Уменьшаем количество элементов
         }
     }
 
+    // Функция поиска элемента по индексу
     Node* getAt(int k) {
-        if (k < 0 || k >= size) return nullptr;
-        Node* temp = head;
-        int i = 0;
-        while (i < k) {
-            temp = temp->next;
-            ++i;
+        if (k < 0 || k >= size) return nullptr; // Проверяем правильность индекса
+
+        Node* temp = head; // Начинаем поиск с первого элемента
+        int i = 0;         // Создаём счётчик индексов
+
+        while (i < k) {       // Повторяем, пока не дойдём до нужного индекса
+            temp = temp->next; // Переходим к следующему элементу
+            ++i;               // Увеличиваем счётчик на единицу
         }
-        return temp;
+
+        return temp; // Возвращаем указатель на найденный элемент
     }
 
+    // Функция вставки элемента по индексу
     void incert(int k, int n) {
-        Node* temp = new Node(n);
-        Node* element = getAt(k - 1);
-        if (element == nullptr) {
-            cout << "Incorrect index" << endl;
-            delete temp;
-            return;
+        Node* temp = new Node(n); // Создаём новый узел со значением n
+        Node* element = getAt(k - 1); // Находим элемент перед местом вставки
+
+        if (element == nullptr) { // Проверяем, найден ли предыдущий элемент
+            cout << "Incorrect index" << endl; // Выводим сообщение об ошибке
+            delete temp; // Удаляем созданный узел
+            return;      // Завершаем функцию
         }
-        else if (element->next == nullptr) {
-            delete temp;
-            pushback(n); return;
+
+        else if (element->next == nullptr) { // Проверяем, является ли элемент последним
+            delete temp;  // Удаляем временно созданный узел
+            pushback(n);  // Добавляем значение в конец списка
+            return;       // Завершаем функцию
         }
-        temp->next = element->next;
-        element->next = temp;
-        ++size;
+
+        temp->next = element->next; // Новый узел связываем со следующим элементом
+        element->next = temp;       // Предыдущий элемент связываем с новым
+        ++size;                     // Увеличиваем количество элементов
     }
 
+    // Функция вставки элемента после указанного индекса
     void postincert(int k, int n) {
-        Node* temp = new Node(n);
-        Node* element = getAt(k);
-        if (element == nullptr) {
-            cout << "Incorrect index" << endl;
-            delete temp;
-            return;
+        Node* temp = new Node(n); // Создаём новый узел
+        Node* element = getAt(k); // Находим элемент с индексом k
+
+        if (element == nullptr) { // Проверяем, существует ли такой элемент
+            cout << "Incorrect index" << endl; // Выводим сообщение об ошибке
+            delete temp; // Удаляем созданный узел
+            return;      // Завершаем функцию
         }
-        else if (element->next == nullptr) {
-            delete temp;
-            pushback(n); return;
+
+        else if (element->next == nullptr) { // Проверяем, последний ли это элемент
+            delete temp; // Удаляем временный узел
+            pushback(n); // Добавляем новый элемент в конец
+            return;      // Завершаем функцию
         }
-        temp->next = element->next;
-        element->next = temp;
-        ++size;
+
+        temp->next = element->next; // Новый узел связываем со следующим элементом
+        element->next = temp;       // Указатель найденного элемента направляем на новый
+        ++size;                     // Увеличиваем размер списка
     }
 
+    // Функция вставки элемента перед указанной позицией
     void previncert(int k, int n) {
-        Node* temp = new Node(n);
-        Node* element = getAt(k - 2);
-        if (element == nullptr) {
-            cout << "Incorrect index" << endl;
-            delete temp;
-            return;
+        Node* temp = new Node(n); // Создаём новый узел
+        Node* element = getAt(k - 2); // Находим элемент с индексом k - 2
+
+        if (element == nullptr) { // Проверяем, найден ли нужный элемент
+            cout << "Incorrect index" << endl; // Выводим сообщение об ошибке
+            delete temp; // Удаляем созданный узел
+            return;      // Завершаем функцию
         }
-        else if (element->next == nullptr) {
-            delete temp;
-            pushback(n); return;
+
+        else if (element->next == nullptr) { // Проверяем, последний ли это элемент
+            delete temp; // Удаляем временный узел
+            pushback(n); // Добавляем элемент в конец
+            return;      // Завершаем функцию
         }
-        temp->next = element->next;
-        element->next = temp;
-        ++size;
+
+        temp->next = element->next; // Новый узел связываем со следующим элементом
+        element->next = temp;       // Предыдущий элемент связываем с новым
+        ++size;                     // Увеличиваем количество элементов
     }
 
+    // Функция вывода всех элементов списка
     void couter() {
+        // Начинаем с head, пока элемент существует, переходим дальше
         for (Node* i = head; i != nullptr; i = i->next) {
-            cout << i->data << " ";
+            cout << i->data << " "; // Выводим значение текущего элемента
         }
-        cout << endl;
+
+        cout << endl; // Переходим на новую строку
     }
 
+    // Функция добавления нескольких элементов
     void newelements(int k, int ind) {
-        for (int i = 0; i < k; ++i) {
-            int n; cin >> n;
-            incert(ind, n); ++ind;
+        for (int i = 0; i < k; ++i) { // Повторяем k раз
+            int n;                   // Создаём переменную для нового числа
+            cin >> n;                // Вводим число с клавиатуры
+            incert(ind, n);          // Вставляем число по указанному индексу
+            ++ind;                   // Увеличиваем индекс для следующей вставки
         }
     }
 
+    // Функция сортировки списка по возрастанию
     void sorter() {
+        // Если список пустой или содержит один элемент, сортировка не нужна
         if (head == nullptr || head->next == nullptr) return;
-        int* m = new int[size];
-        int j = 0, s = size;
-        for (Node* i = head; i != nullptr; i = i->next, ++j) m[j] = i->data;
 
+        int* m = new int[size]; // Создаём динамический массив размером size
+        int j = 0, s = size;    // j — индекс массива, s — количество элементов
+
+        // Переносим значения из списка в массив
+        for (Node* i = head; i != nullptr; i = i->next, ++j)
+            m[j] = i->data; // Записываем значение элемента в массив
+
+        // Начинаем сортировку выбором минимального элемента
         for (int i = 0; i < s; ++i) {
-            int min = m[i], k = i;
-            for (int j = i; j < s; ++j) { if (m[j] <= min) { min = m[j]; k = j; } }
-            m[k] = m[i];
-            m[i] = min;
+            int min = m[i], k = i; // Запоминаем текущий минимум и его индекс
+
+            // Ищем минимальный элемент в оставшейся части массива
+            for (int j = i; j < s; ++j) {
+                if (m[j] <= min) { // Если нашли меньшее или равное значение
+                    min = m[j];    // Запоминаем новое минимальное значение
+                    k = j;          // Запоминаем индекс минимального элемента
+                }
+            }
+
+            m[k] = m[i]; // Перемещаем старый элемент на место найденного минимума
+            m[i] = min;  // Ставим минимальное значение на текущую позицию
         }
 
-        for (int i = 0; i < s; ++i) { pushback(m[i]); popfront(); cout << m[i] << " "; }
-        delete[] m;
+        // Возвращаем отсортированные значения в список
+        for (int i = 0; i < s; ++i) {
+            pushback(m[i]); // Добавляем отсортированный элемент в конец
+            popfront();     // Удаляем старый первый элемент
+            cout << m[i] << " "; // Выводим отсортированный элемент
+        }
+
+        delete[] m; // Освобождаем память динамического массива
     }
 
+    // Функция полной очистки однонаправленного списка
     void del() {
-        while (head != nullptr) popback();
-        head = nullptr;
-        size = 0;
+        while (head != nullptr) // Пока список не пустой
+            popback();           // Удаляем последний элемент
+
+        head = nullptr; // Обнуляем указатель на начало
+        size = 0;        // Обнуляем количество элементов
     }
 
+    // Функция удаления нескольких элементов начиная с индекса ind
     void deleter(int col, int ind) {
-        Node* start = getAt(ind - 1); Node* end = start;
-        if (start == nullptr) {
-            for (int i = 0; i < col; ++i) popfront();
-            return;
+        Node* start = getAt(ind - 1); // Находим элемент перед удаляемой частью
+        Node* end = start;            // Создаём указатель для поиска конца удаления
+
+        if (start == nullptr) { // Если предыдущего элемента нет
+            for (int i = 0; i < col; ++i)
+                popfront(); // Удаляем col элементов с начала списка
+
+            return; // Завершаем функцию
         }
-        for (int i = 0; i <= col && end != nullptr; ++i) end = end->next;
-        if (end == nullptr) {
-            for (int i = 0; i < col; ++i) popback();
-            return;
+
+        // Ищем элемент, который должен остаться после удаляемой части
+        for (int i = 0; i <= col && end != nullptr; ++i)
+            end = end->next; // Переходим к следующему элементу
+
+        if (end == nullptr) { // Если дошли до конца списка
+            for (int i = 0; i < col; ++i)
+                popback(); // Удаляем col элементов с конца списка
+
+            return; // Завершаем функцию
         }
-        Node* temp = start->next;
+
+        Node* temp = start->next; // Запоминаем первый удаляемый элемент
+
+        // Удаляем нужное количество узлов
         for (int i = 0; i < col; ++i) {
-            Node* todel = temp;
-            temp = temp->next;
-            delete todel;
+            Node* todel = temp; // Сохраняем адрес удаляемого узла
+            temp = temp->next;  // Переходим к следующему узлу
+            delete todel;       // Освобождаем память удаляемого узла
         }
-        start->next = end;
-        size -= col;
+
+        start->next = end; // Соединяем элементы до и после удалённой части
+        size -= col;       // Уменьшаем размер списка на количество удалённых узлов
     }
 };
 
 // ============================================================
 // ДВУНАПРАВЛЕННЫЙ СПИСОК
 // ============================================================
+
+// Создаём структуру одного элемента двунаправленного списка
 struct DNode {
-    int data;
-    DNode* next;
-    DNode* prev;
-    DNode(int v) { data = v; next = nullptr; prev = nullptr; }
+    int data;       // Значение элемента
+    DNode* next;    // Указатель на следующий элемент
+    DNode* prev;    // Указатель на предыдущий элемент
+
+    // Конструктор нового узла
+    DNode(int v) {
+        data = v;       // Записываем значение
+        next = nullptr; // Следующего элемента пока нет
+        prev = nullptr; // Предыдущего элемента пока нет
+    }
 };
 
+// Создаём структуру для управления двунаправленным списком
 struct DList {
-    DNode* head; DNode* tail; int size = 0;
-    DList() { head = nullptr; tail = nullptr; }
+    DNode* head;    // Указатель на первый элемент
+    DNode* tail;    // Указатель на последний элемент
+    int size = 0;   // Количество элементов в списке
 
+    // Конструктор списка
+    DList() {
+        head = nullptr; // Список изначально пустой
+        tail = nullptr; // Последний элемент отсутствует
+    }
+
+    // Функция добавления элемента в начало
     void pushfront(int n) {
-        DNode* temp = new DNode(n);
-        if (head == nullptr) {
-            head = temp; tail = temp;
+        DNode* temp = new DNode(n); // Создаём новый узел
+
+        if (head == nullptr) { // Проверяем, пустой ли список
+            head = temp;       // Новый элемент становится первым
+            tail = temp;       // Он же становится последним
         }
-        else {
-            temp->next = head;
-            head->prev = temp;
-            head = temp;
+        else { // Если список уже содержит элементы
+            temp->next = head; // Новый элемент указывает на старый первый
+            head->prev = temp; // Старый первый указывает назад на новый
+            head = temp;       // Обновляем начало списка
         }
-        ++size;
+
+        ++size; // Увеличиваем количество элементов
     }
 
+    // Функция добавления элемента в конец
     void pushback(int n) {
-        DNode* temp = new DNode(n);
-        if (tail == nullptr) {
-            head = temp; tail = temp;
+        DNode* temp = new DNode(n); // Создаём новый узел
+
+        if (tail == nullptr) { // Проверяем, пустой ли список
+            head = temp;       // Новый элемент становится первым
+            tail = temp;       // Новый элемент становится последним
         }
-        else {
-            temp->prev = tail;
-            tail->next = temp;
-            tail = temp;
+        else { // Если список не пустой
+            temp->prev = tail; // Новый элемент указывает на старый последний
+            tail->next = temp; // Старый последний указывает на новый
+            tail = temp;       // Обновляем указатель на последний элемент
         }
-        ++size;
+
+        ++size; // Увеличиваем количество элементов
     }
 
+    // Функция удаления последнего элемента
     void popback() {
-        if (tail == nullptr) return;
-        DNode* temp = tail;
-        tail = tail->prev;
-        if (tail == nullptr) head = nullptr;
-        else tail->next = nullptr;
-        delete temp;
-        --size;
+        if (tail == nullptr) return; // Если список пустой, завершаем функцию
+
+        DNode* temp = tail; // Сохраняем адрес последнего элемента
+        tail = tail->prev; // Перемещаем tail на предыдущий элемент
+
+        if (tail == nullptr) // Проверяем, стал ли список пустым
+            head = nullptr; // Если пустой, обнуляем head
+        else
+            tail->next = nullptr; // У нового последнего элемента нет следующего
+
+        delete temp; // Удаляем старый последний элемент
+        --size;      // Уменьшаем количество элементов
     }
 
+    // Функция удаления первого элемента
     void popfront() {
-        if (head == nullptr) return;
-        DNode* temp = head;
-        head = head->next;
-        if (head == nullptr) tail = nullptr;
-        else head->prev = nullptr;
-        delete temp;
-        --size;
+        if (head == nullptr) return; // Если список пустой, завершаем функцию
+
+        DNode* temp = head; // Сохраняем адрес первого элемента
+        head = head->next; // Перемещаем head на следующий элемент
+
+        if (head == nullptr) // Проверяем, остались ли элементы
+            tail = nullptr; // Если нет, обнуляем tail
+        else
+            head->prev = nullptr; // У нового первого элемента нет предыдущего
+
+        delete temp; // Удаляем старый первый элемент
+        --size;      // Уменьшаем количество элементов
     }
 
+    // Функция поиска элемента по индексу
     DNode* getAt(int k) {
-        if (k < 0 || k >= size) return nullptr;
-        DNode* temp = head;
-        for (int i = 0; i < k; ++i) temp = temp->next;
-        return temp;
+        if (k < 0 || k >= size) return nullptr; // Проверяем правильность индекса
+
+        DNode* temp = head; // Начинаем поиск с первого элемента
+
+        for (int i = 0; i < k; ++i) // Повторяем k переходов
+            temp = temp->next; // Переходим к следующему элементу
+
+        return temp; // Возвращаем найденный узел
     }
 
+    // Функция вставки элемента по индексу
     void incert(int k, int n) {
-        if (k < 0 || k > size) { cout << "Incorrect index" << endl; return; }
-        if (k == 0) { pushfront(n); return; }
-        DNode* element = getAt(k - 1);
-        DNode* temp = new DNode(n);
-        temp->prev = element;
-        temp->next = element->next;
-        if (element->next == nullptr) tail = temp;
-        else element->next->prev = temp;
-        element->next = temp;
-        ++size;
+        if (k < 0 || k > size) { // Проверяем допустимость индекса
+            cout << "Incorrect index" << endl; // Выводим ошибку
+            return; // Завершаем функцию
+        }
+
+        if (k == 0) { // Если индекс равен нулю
+            pushfront(n); // Добавляем элемент в начало
+            return;       // Завершаем функцию
+        }
+
+        DNode* element = getAt(k - 1); // Находим элемент перед местом вставки
+        DNode* temp = new DNode(n);    // Создаём новый узел
+
+        temp->prev = element;       // Новый узел связываем с предыдущим
+        temp->next = element->next; // Новый узел связываем со следующим
+
+        if (element->next == nullptr) // Проверяем, вставляем ли в конец
+            tail = temp;              // Новый узел становится последним
+        else
+            element->next->prev = temp; // Следующий узел связываем назад с новым
+
+        element->next = temp; // Предыдущий узел связываем с новым
+        ++size;               // Увеличиваем количество элементов
     }
 
+    // Функция вставки элемента после указанного индекса
     void postincert(int k, int n) {
-        if (k < 0 || k >= size) { cout << "Incorrect index" << endl; return; }
-        DNode* element = getAt(k);
-        DNode* temp = new DNode(n);
-        temp->prev = element;
-        temp->next = element->next;
-        if (element->next == nullptr) tail = temp;
-        else element->next->prev = temp;
-        element->next = temp;
-        ++size;
+        if (k < 0 || k >= size) { // Проверяем правильность индекса
+            cout << "Incorrect index" << endl; // Выводим сообщение об ошибке
+            return; // Завершаем функцию
+        }
+
+        DNode* element = getAt(k); // Находим элемент с индексом k
+        DNode* temp = new DNode(n); // Создаём новый узел
+
+        temp->prev = element;       // Новый узел указывает назад на найденный
+        temp->next = element->next; // Новый узел указывает на следующий элемент
+
+        if (element->next == nullptr) // Проверяем, последний ли это элемент
+            tail = temp;              // Обновляем последний элемент
+        else
+            element->next->prev = temp; // Следующий элемент связываем с новым
+
+        element->next = temp; // Найденный элемент связываем с новым
+        ++size;               // Увеличиваем размер списка
     }
 
+    // Функция вставки элемента перед указанным индексом
     void previncert(int k, int n) {
-        if (k < 0 || k >= size) { cout << "Incorrect index" << endl; return; }
-        if (k == 0) { pushfront(n); return; }
-        DNode* element = getAt(k);
-        DNode* temp = new DNode(n);
-        temp->prev = element->prev;
-        temp->next = element;
-        element->prev->next = temp;
-        element->prev = temp;
-        ++size;
+        if (k < 0 || k >= size) { // Проверяем правильность индекса
+            cout << "Incorrect index" << endl; // Выводим ошибку
+            return; // Завершаем функцию
+        }
+
+        if (k == 0) { // Если вставляем перед первым элементом
+            pushfront(n); // Добавляем новый элемент в начало
+            return;       // Завершаем функцию
+        }
+
+        DNode* element = getAt(k); // Находим элемент, перед которым вставляем
+        DNode* temp = new DNode(n); // Создаём новый узел
+
+        temp->prev = element->prev; // Новый узел связываем с предыдущим
+        temp->next = element;       // Новый узел связываем с найденным
+
+        element->prev->next = temp; // Предыдущий элемент связываем с новым
+        element->prev = temp;       // Найденный элемент связываем назад с новым
+
+        ++size; // Увеличиваем количество элементов
     }
 
+    // Функция вывода списка в обычном порядке
     void couter() {
         for (DNode* i = head; i != nullptr; i = i->next) {
-            cout << i->data << " ";
+            cout << i->data << " "; // Выводим значение текущего узла
         }
-        cout << endl;
+
+        cout << endl; // Переходим на новую строку
     }
 
+    // Функция вывода списка в обратном порядке
     void couterRevers() {
         for (DNode* i = tail; i != nullptr; i = i->prev) {
-            cout << i->data << " ";
+            cout << i->data << " "; // Выводим значение текущего узла
         }
-        cout << endl;
+
+        cout << endl; // Переходим на новую строку
     }
 
+    // Функция добавления нескольких элементов
     void newelements(int k, int ind) {
-        for (int i = 0; i < k; ++i) {
-            int n; cin >> n;
-            incert(ind, n); ++ind;
+        for (int i = 0; i < k; ++i) { // Повторяем k раз
+            int n;                   // Создаём переменную для числа
+            cin >> n;                // Считываем число
+            incert(ind, n);          // Вставляем число по индексу
+            ++ind;                   // Увеличиваем индекс
         }
     }
 
+    // Функция сортировки списка по возрастанию
     void sorter() {
-        if (head == nullptr || head->next == nullptr) return;
-        int* m = new int[size];
-        int j = 0, s = size;
-        for (DNode* i = head; i != nullptr; i = i->next, ++j) m[j] = i->data;
+        if (head == nullptr || head->next == nullptr) return; // Проверяем, нужна ли сортировка
 
+        int* m = new int[size]; // Создаём динамический массив для значений
+        int j = 0, s = size;    // j — индекс массива, s — количество элементов
+
+        // Копируем значения списка в массив
+        for (DNode* i = head; i != nullptr; i = i->next, ++j)
+            m[j] = i->data; // Записываем значение в массив
+
+        // Сортируем массив методом выбора
         for (int i = 0; i < s; ++i) {
-            int min = m[i], k = i;
-            for (int j = i; j < s; ++j) { if (m[j] <= min) { min = m[j]; k = j; } }
-            m[k] = m[i];
-            m[i] = min;
+            int min = m[i], k = i; // Запоминаем текущий минимум и его индекс
+
+            for (int j = i; j < s; ++j) { // Ищем минимум в оставшейся части
+                if (m[j] <= min) { // Если нашли меньшее или равное число
+                    min = m[j];    // Обновляем минимальное значение
+                    k = j;          // Запоминаем его индекс
+                }
+            }
+
+            m[k] = m[i]; // Перемещаем старое значение на место минимума
+            m[i] = min;  // Ставим минимум на текущую позицию
         }
 
-        for (int i = 0; i < s; ++i) { pushback(m[i]); popfront(); cout << m[i] << " "; }
-        delete[] m;
+        // Переносим отсортированные значения обратно в список
+        for (int i = 0; i < s; ++i) {
+            pushback(m[i]); // Добавляем число в конец списка
+            popfront();     // Удаляем старый первый элемент
+            cout << m[i] << " "; // Выводим отсортированное число
+        }
+
+        delete[] m; // Освобождаем память массива
     }
 
+    // Функция полной очистки двунаправленного списка
     void del() {
-        while (head != nullptr) popfront();
+        while (head != nullptr) // Пока в списке есть элементы
+            popfront();          // Удаляем первый элемент
     }
 
+    // Функция удаления нескольких элементов
     void deleter(int col, int ind) {
-        DNode* start = getAt(ind);
-        if (start == nullptr) {
-            cout << "Incorrect index" << endl;
-            return;
+        DNode* start = getAt(ind); // Находим первый удаляемый элемент
+
+        if (start == nullptr) { // Проверяем, существует ли такой элемент
+            cout << "Incorrect index" << endl; // Выводим сообщение об ошибке
+            return; // Завершаем функцию
         }
+
+        // Удаляем col элементов, пока они существуют
         for (int i = 0; i < col && start != nullptr; ++i) {
-            DNode* todel = start;
-            start = start->next;
-            if (todel->prev == nullptr) head = start;
-            else todel->prev->next = start;
-            if (start == nullptr) tail = todel->prev;
-            else start->prev = todel->prev;
-            delete todel;
-            --size;
+            DNode* todel = start; // Сохраняем адрес удаляемого узла
+            start = start->next;  // Переходим к следующему элементу
+
+            if (todel->prev == nullptr) // Проверяем, является ли узел первым
+                head = start;            // Обновляем начало списка
+            else
+                todel->prev->next = start; // Связываем предыдущий узел со следующим
+
+            if (start == nullptr) // Проверяем, дошли ли до конца списка
+                tail = todel->prev; // Обновляем последний элемент
+            else
+                start->prev = todel->prev; // Обновляем указатель назад
+
+            delete todel; // Удаляем узел из динамической памяти
+            --size;       // Уменьшаем количество элементов
         }
     }
 };
 
 // ============================================================
-// MAIN
+// ГЛАВНАЯ ФУНКЦИЯ MAIN
 // ============================================================
+
 int main() {
-    setlocale(LC_ALL, "RU");
-    int k, ind, col;
+    setlocale(LC_ALL, "RU"); // Настраиваем русский язык
 
-    cout << "========== ОДНОНАПРАВЛЕННЫЙ СПИСОК ==========" << endl;
-    {
-        cin >> k;
-        List list;
-        cout << "Ввод: ";
-        for (int i = 0; i < k; ++i) {
-            int n; cin >> n;
-            list.pushback(n);
+    int k, ind, col; // Объявляем переменные для ввода и индексов
+
+    cout << "========== ОДНОНАПРАВЛЕННЫЙ СПИСОК ==========" << endl; // Заголовок первой части
+
+    { // Начало блока работы с однонаправленным списком
+
+        cin >> k; // Вводим количество первоначальных элементов
+        List list; // Создаём однонаправленный список
+
+        cout << "Ввод: "; // Просим ввести элементы
+
+        for (int i = 0; i < k; ++i) { // Повторяем ввод k раз
+            int n; // Переменная для очередного числа
+            cin >> n; // Считываем число
+            list.pushback(n); // Добавляем число в конец списка
         }
-        list.couter();
-        cout << endl << "Добавление элемента в начало: "; cin >> k;
-        list.pushfront(k);
-        list.couter();
-        cout << endl << "Добавление элемента в конец: "; cin >> k;
-        list.pushback(k);
-        list.couter();
-        cout << endl << "Добавление элемента по индексу: "; cin >> ind >> k;
-        list.incert(ind, k);
-        list.couter();
-        cout << endl << "Добавление элемента перед элементом с индексом: "; cin >> ind >> k;
-        list.previncert(ind, k);
-        list.couter();
-        cout << endl << "Добавление элемента после элемента с индексом: "; cin >> ind >> k;
-        list.postincert(ind, k);
-        list.couter();
-        cout << endl << "Удаление k элементов: "; cin >> col >> ind;
-        list.deleter(col, ind);
-        list.couter();
-        cout << endl << "Добавление k элементов: "; cin >> col >> ind;
-        list.newelements(col, ind);
-        list.couter();
-        cout << endl << "Отсортированный список по возрастанию: ";
-        list.sorter();
-        cout << endl;
-        list.del();
-    }
 
-    cout << endl << "========== ДВУНАПРАВЛЕННЫЙ СПИСОК ==========" << endl;
-    {
-        cin >> k;
-        DList list;
-        cout << "Ввод: ";
-        for (int i = 0; i < k; ++i) {
-            int n; cin >> n;
-            list.pushback(n);
+        list.couter(); // Выводим первоначальный список
+
+        cout << endl << "Добавление элемента в начало: "; // Выводим сообщение
+        cin >> k; // Вводим новое значение
+        list.pushfront(k); // Добавляем значение в начало
+        list.couter(); // Выводим обновлённый список
+
+        cout << endl << "Добавление элемента в конец: "; // Выводим сообщение
+        cin >> k; // Вводим новое значение
+        list.pushback(k); // Добавляем значение в конец
+        list.couter(); // Выводим обновлённый список
+
+        cout << endl << "Добавление элемента по индексу: "; // Выводим сообщение
+        cin >> ind >> k; // Вводим индекс и значение
+        list.incert(ind, k); // Вставляем элемент по индексу
+        list.couter(); // Выводим список
+
+        cout << endl << "Добавление элемента перед элементом с индексом: "; // Выводим сообщение
+        cin >> ind >> k; // Вводим индекс и значение
+        list.previncert(ind, k); // Вставляем элемент перед указанной позицией
+        list.couter(); // Выводим список
+
+        cout << endl << "Добавление элемента после элемента с индексом: "; // Выводим сообщение
+        cin >> ind >> k; // Вводим индекс и значение
+        list.postincert(ind, k); // Вставляем элемент после указанной позиции
+        list.couter(); // Выводим список
+
+        cout << endl << "Удаление k элементов: "; // Выводим сообщение
+        cin >> col >> ind; // Вводим количество элементов и начальный индекс
+        list.deleter(col, ind); // Удаляем заданное количество элементов
+        list.couter(); // Выводим список после удаления
+
+        cout << endl << "Добавление k элементов: "; // Выводим сообщение
+        cin >> col >> ind; // Вводим количество элементов и индекс вставки
+        list.newelements(col, ind); // Добавляем несколько элементов
+        list.couter(); // Выводим список
+
+        cout << endl << "Отсортированный список по возрастанию: "; // Выводим сообщение
+        list.sorter(); // Сортируем список и выводим результат
+        cout << endl; // Переходим на новую строку
+
+        list.del(); // Удаляем все элементы списка
+    } // Конец блока однонаправленного списка
+
+    cout << endl << "========== ДВУНАПРАВЛЕННЫЙ СПИСОК ==========" << endl; // Заголовок второй части
+
+    { // Начало блока работы с двунаправленным списком
+
+        cin >> k; // Вводим количество первоначальных элементов
+        DList list; // Создаём двунаправленный список
+
+        cout << "Ввод: "; // Просим ввести элементы
+
+        for (int i = 0; i < k; ++i) { // Повторяем ввод k раз
+            int n; // Переменная для очередного числа
+            cin >> n; // Считываем число
+            list.pushback(n); // Добавляем число в конец списка
         }
-        list.couter();
-        cout << endl << "Добавление элемента в начало: "; cin >> k;
-        list.pushfront(k);
-        list.couter();
-        cout << endl << "Добавление элемента в конец: "; cin >> k;
-        list.pushback(k);
-        list.couter();
-        cout << endl << "Добавление элемента по индексу: "; cin >> ind >> k;
-        list.incert(ind, k);
-        list.couter();
-        cout << endl << "Добавление элемента перед элементом с индексом: "; cin >> ind >> k;
-        list.previncert(ind, k);
-        list.couter();
-        cout << endl << "Добавление элемента после элемента с индексом: "; cin >> ind >> k;
-        list.postincert(ind, k);
-        list.couter();
-        cout << endl << "Удаление k элементов: "; cin >> col >> ind;
-        list.deleter(col, ind);
-        list.couter();
-        cout << endl << "Добавление k элементов: "; cin >> col >> ind;
-        list.newelements(col, ind);
-        list.couter();
-        cout << endl << "Отсортированный список по возрастанию: ";
-        list.sorter();
-        cout << endl;
-        list.couter();
-        list.del();
-    }
 
-    return 0;
+        list.couter(); // Выводим первоначальный список
+
+        cout << endl << "Добавление элемента в начало: "; // Выводим сообщение
+        cin >> k; // Вводим значение
+        list.pushfront(k); // Добавляем элемент в начало
+        list.couter(); // Выводим список
+
+        cout << endl << "Добавление элемента в конец: "; // Выводим сообщение
+        cin >> k; // Вводим значение
+        list.pushback(k); // Добавляем элемент в конец
+        list.couter(); // Выводим список
+
+        cout << endl << "Добавление элемента по индексу: "; // Выводим сообщение
+        cin >> ind >> k; // Вводим индекс и значение
+        list.incert(ind, k); // Вставляем элемент по индексу
+        list.couter(); // Выводим список
+
+        cout << endl << "Добавление элемента перед элементом с индексом: "; // Выводим сообщение
+        cin >> ind >> k; // Вводим индекс и значение
+        list.previncert(ind, k); // Вставляем элемент перед указанной позицией
+        list.couter(); // Выводим список
+
+        cout << endl << "Добавление элемента после элемента с индексом: "; // Выводим сообщение
+        cin >> ind >> k; // Вводим индекс и значение
+        list.postincert(ind, k); // Вставляем элемент после указанной позиции
+        list.couter(); // Выводим список
+
+        cout << endl << "Удаление k элементов: "; // Выводим сообщение
+        cin >> col >> ind; // Вводим количество и начальный индекс
+        list.deleter(col, ind); // Удаляем элементы
+        list.couter(); // Выводим список
+
+        cout << endl << "Добавление k элементов: "; // Выводим сообщение
+        cin >> col >> ind; // Вводим количество и индекс
+        list.newelements(col, ind); // Добавляем несколько элементов
+        list.couter(); // Выводим список
+
+        cout << endl << "Отсортированный список по возрастанию: "; // Выводим сообщение
+        list.sorter(); // Выполняем сортировку
+        cout << endl; // Переходим на новую строку
+
+        list.couter(); // Повторно выводим отсортированный список
+        list.del(); // Полностью очищаем список
+    } // Конец блока двунаправленного списка
+
+    return 0; // Завершаем программу с кодом успешного выполнения
 }
